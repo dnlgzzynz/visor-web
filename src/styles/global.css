@@ -425,6 +425,130 @@ body {
 }
 
 /* ============================================================= */
+/* SIDEBAR TABS                                                    */
+/* ============================================================= */
+.sidebar-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  flex-shrink: 0;
+}
+.sidebar-tab {
+  flex: 1;
+  padding: 9px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 120ms;
+}
+.sidebar-tab:hover { color: var(--text-dim); }
+.sidebar-tab.is-active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+.tab-pane {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.tab-pane[hidden] { display: none; }
+
+/* ============================================================= */
+/* SPATIAL TREE                                                    */
+/* ============================================================= */
+.spatial-tree {
+  flex: 1;
+  font-size: 12px;
+  overflow-y: auto;
+}
+
+.tree-node { /* wrapper para row + children */ }
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid rgba(255,255,255,0.025);
+  transition: background 80ms;
+  padding-right: 6px;
+}
+.tree-row:hover { background: var(--bg-elev-2); }
+.tree-row--group { opacity: 0.85; }
+.tree-row--elem {
+  cursor: pointer;
+}
+.tree-row--elem:hover { background: var(--bg-elev-2); }
+.tree-row--elem.is-selected {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.tree-caret {
+  width: 14px;
+  font-size: 9px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  text-align: center;
+}
+.tree-icon {
+  font-size: 13px;
+  flex-shrink: 0;
+  width: 18px;
+  text-align: center;
+}
+.tree-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.tree-row--group .tree-name { color: var(--text-dim); font-weight: 600; }
+.tree-row--elem .tree-name  { color: var(--text-dim); font-weight: 400; }
+
+.tree-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--bg-elev-3);
+  border-radius: 8px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+}
+
+.tree-vis {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 3px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 100ms;
+  color: var(--text-muted);
+}
+.tree-row:hover .tree-vis { opacity: 1; }
+.tree-vis.is-hidden {
+  opacity: 1;
+  color: var(--danger);
+}
+.tree-vis:hover { background: var(--bg-elev-3); }
+
+.tree-children { /* visible cuando no está hidden */ }
+
+/* ============================================================= */
 /* RESPONSIVE (móvil: sidebars colapsadas)                        */
 /* ============================================================= */
 @media (max-width: 900px) {

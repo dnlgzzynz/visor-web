@@ -171,6 +171,41 @@ export class Viewer {
     this.modelos.set(modelId, root);
   }
 
+  /**
+   * Muestra u oculta un conjunto de expressIds en un modelo.
+   * Usa OBC.Hider + FragmentsGroup.getFragmentMap si está disponible;
+   * cae a manipulación directa de fragmentos como fallback.
+   */
+  setVisibility(modelId: string, expressIds: number[], visible: boolean) {
+    const group = this.modelos.get(modelId) as any;
+    if (!group) return;
+    try {
+      const hider = this.components.get(OBC.Hider as any);
+      if (hider && typeof group.getFragmentMap === 'function') {
+        const map = group.getFragmentMap(expressIds);
+        (hider as any).set(visible, map);
+        return;
+      }
+    } catch (_) { /* cae al fallback */ }
+    // Fallback: iterar fragmentos directamente
+    if (typeof group.items === 'object') {
+      for (const fragment of (group.items as any[])) {
+        if (!fragment?.mesh) continue;
+        const ids = fragment.ids as Set<number> | undefined;
+        if (!ids) { fragment.mesh.visible = visible; continue; }
+        if (expressIds.some((id) => ids.has(id))) {
+          try {
+            if (typeof fragment.setVisibility === 'function') {
+              fragment.setVisibility(visible, new Set(expressIds.filter((id) => ids.has(id))));
+            } else {
+              fragment.mesh.visible = visible;
+            }
+          } catch (_) { fragment.mesh.visible = visible; }
+        }
+      }
+    }
+  }
+
   /** Remueve un modelo (libera materiales/geometrías) */
   removeModelo(modelId: string) {
     const root = this.modelos.get(modelId);

@@ -28,4 +28,8 @@ Thumbs.db
 src/test-models/
 public/test-models/
 
+# WASM generados — se copian desde node_modules en build/dev
+public/web-ifc.wasm
+public/web-ifc-mt.wasm
+
 .vercel

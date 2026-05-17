@@ -1,29 +1,42 @@
 // =====================================================================
 // main.ts — Entry point del BAC Viewer
 // =====================================================================
-// Bootstraps el visor, conecta UI (botones, drop-zone, sidebars) y
-// coordina los handlers de carga / selección / dispose.
-// =====================================================================
 
 import './styles/global.css';
 import { Viewer, type SelectEvent } from '@viewer/viewer';
 import { IfcLoaderWeb, type ModeloCargado } from '@viewer/ifc-loader';
 import { renderModelList } from '@ui/model-list';
 import { renderProperties, renderPropertiesEmpty, type PropGroup } from '@ui/properties-panel';
+import { renderSpatialPanel } from '@ui/spatial-panel';
 
-// ── Refs DOM (asumimos que index.html ya cargó) ────────────────────
+// ── Refs DOM ───────────────────────────────────────────────────────
 const $canvasWrap     = document.getElementById('canvas-wrap') as HTMLElement;
 const $emptyState     = document.getElementById('empty-state') as HTMLElement;
 const $dropOverlay    = document.getElementById('drop-overlay') as HTMLElement;
 const $loading        = document.getElementById('loading') as HTMLElement;
 const $loadingText    = document.getElementById('loading-text') as HTMLElement;
 const $modelList      = document.getElementById('model-list') as HTMLElement;
+const $spatialTree    = document.getElementById('spatial-tree') as HTMLElement;
 const $properties     = document.getElementById('properties') as HTMLElement;
 const $btnOpen        = document.getElementById('btn-open') as HTMLButtonElement;
 const $btnReset       = document.getElementById('btn-reset') as HTMLButtonElement;
 const $btnFit         = document.getElementById('btn-fit') as HTMLButtonElement;
 const $statusText     = document.getElementById('status-text') as HTMLElement;
 const $fpsMeter       = document.getElementById('fps-meter') as HTMLElement;
+
+// ── Tabs sidebar izquierdo ─────────────────────────────────────────
+const $tabs    = document.querySelectorAll<HTMLButtonElement>('.sidebar-tab');
+const $panes   = document.querySelectorAll<HTMLElement>('.tab-pane');
+
+$tabs.forEach(($tab) => {
+  $tab.addEventListener('click', () => {
+    $tabs.forEach((t) => t.classList.remove('is-active'));
+    $panes.forEach((p) => { p.hidden = true; p.classList.remove('is-active'); });
+    $tab.classList.add('is-active');
+    const pane = document.getElementById(`tab-${$tab.dataset.tab}`);
+    if (pane) { pane.hidden = false; pane.classList.add('is-active'); }
+  });
+});
 
 // ── Estado ─────────────────────────────────────────────────────────
 const modelos = new Map<string, ModeloCargado>();
@@ -43,13 +56,28 @@ function ensureViewer(): { viewer: Viewer; loader: IfcLoaderWeb } {
 }
 
 // ── Status helper ──────────────────────────────────────────────────
-function setStatus(msg: string) {
-  $statusText.textContent = msg;
-}
-
+function setStatus(msg: string) { $statusText.textContent = msg; }
 function showLoading(show: boolean, text = 'Cargando…') {
   $loading.hidden = !show;
   $loadingText.textContent = text;
+}
+
+// ── Árbol espacial ─────────────────────────────────────────────────
+function refreshSpatialTree() {
+  // Si hay un solo modelo cargado, muestra su árbol directamente.
+  // Si hay varios, muestra el del último cargado (simple para v0.2).
+  const ultimo = [...modelos.values()].at(-1) ?? null;
+  renderSpatialPanel({
+    host: $spatialTree,
+    arbol: ultimo?.arbol ?? null,
+    onSelect: (expressId) => {
+      setStatus(`Seleccionado · expressId ${expressId}`);
+    },
+    onToggleVisibility: (expressIds, visible) => {
+      if (!viewer || !ultimo) return;
+      viewer.setVisibility(ultimo.modelId, expressIds, visible);
+    },
+  });
 }
 
 // ── Carga de modelos ───────────────────────────────────────────────
@@ -70,11 +98,22 @@ async function loadFile(file: File) {
     });
     modelos.set(meta.modelId, meta);
     renderListaModelos();
+    refreshSpatialTree();
     vw.fitAll();
     $btnReset.disabled = false;
     $btnFit.disabled = false;
     setStatus(`${meta.nombre} · ${meta.expressIdsCount} meshes · listo`);
     showLoading(false);
+
+    // Cambiar automáticamente a la tab de Estructura si el árbol cargó
+    if (meta.arbol) {
+      $tabs.forEach((t) => t.classList.remove('is-active'));
+      $panes.forEach((p) => { p.hidden = true; p.classList.remove('is-active'); });
+      const tabEstructura = document.querySelector<HTMLButtonElement>('[data-tab="estructura"]');
+      const paneEstructura = document.getElementById('tab-estructura');
+      tabEstructura?.classList.add('is-active');
+      if (paneEstructura) { paneEstructura.hidden = false; paneEstructura.classList.add('is-active'); }
+    }
   } catch (err: any) {
     console.error('[loadFile] error:', err);
     setStatus(`Error: ${err?.message || err}`);
@@ -90,6 +129,7 @@ function removeModelo(modelId: string) {
   viewer?.removeModelo(modelId);
   modelos.delete(modelId);
   renderListaModelos();
+  refreshSpatialTree();
   if (modelos.size === 0) {
     $emptyState.style.display = 'flex';
     $btnReset.disabled = true;
@@ -120,8 +160,6 @@ function handleSelect(ev: SelectEvent | null) {
   const nombre = meta?.nombre ?? ev.modelId;
   setStatus(`Seleccionado · ${nombre} · expressId ${ev.expressId}`);
 
-  // Por ahora propiedades básicas (sin extraer psets del IFC).
-  // En v0.2 conectamos IfcPropertiesIndexer para extraer atributos completos.
   const groups: PropGroup[] = [
     {
       title: 'Identidad',
@@ -173,10 +211,7 @@ window.addEventListener('dragenter', (ev) => {
 });
 window.addEventListener('dragleave', () => {
   dragCounter--;
-  if (dragCounter <= 0) {
-    dragCounter = 0;
-    $dropOverlay.classList.remove('is-active');
-  }
+  if (dragCounter <= 0) { dragCounter = 0; $dropOverlay.classList.remove('is-active'); }
 });
 window.addEventListener('dragover',  (ev) => ev.preventDefault());
 window.addEventListener('drop', (ev) => {
@@ -192,4 +227,4 @@ renderListaModelos();
 renderPropertiesEmpty($properties, 'Click sobre un elemento del modelo para ver sus propiedades.');
 setStatus('Listo · sube tu primer modelo');
 
-console.log('[BAC Viewer] v0.1.0 — listo');
+console.log('[BAC Viewer] v0.2.0 — árbol espacial listo');

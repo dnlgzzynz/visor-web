@@ -38,9 +38,19 @@
     <!-- Main layout: sidebar izquierda + canvas + sidebar derecha -->
     <main id="main">
       <aside id="sidebar-left" class="sidebar">
-        <div class="sidebar__head">Modelos</div>
-        <div id="model-list" class="model-list">
-          <p class="hint">Carga un modelo IFC para empezar.</p>
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab is-active" data-tab="modelos">Modelos</button>
+          <button class="sidebar-tab" data-tab="estructura">Estructura</button>
+        </div>
+        <div id="tab-modelos" class="tab-pane is-active">
+          <div id="model-list" class="model-list">
+            <p class="hint">Carga un modelo IFC para empezar.</p>
+          </div>
+        </div>
+        <div id="tab-estructura" class="tab-pane" hidden>
+          <div id="spatial-tree" class="spatial-tree">
+            <p class="hint">Carga un modelo IFC para ver su estructura espacial.</p>
+          </div>
         </div>
       </aside>
 

@@ -12,6 +12,7 @@
 import * as OBC from '@thatopen/components';
 import * as THREE from 'three';
 import type { Viewer } from './viewer';
+import { construirArbol, type SpatialNode } from './spatial-tree';
 
 export type LoadProgress = (pct: number, msg: string) => void;
 
@@ -20,6 +21,9 @@ export type ModeloCargado = {
   nombre: string;
   tamanoBytes: number;
   expressIdsCount: number;
+  arbol: SpatialNode | null;
+  /** Referencia al FragmentsGroup original (any para evitar cast de tipos OBC). */
+  group: any;
 };
 
 export class IfcLoaderWeb {
@@ -35,13 +39,12 @@ export class IfcLoaderWeb {
   /** Inicializa el wasm de web-ifc — se llama una sola vez. */
   async init() {
     if (this._ready) return;
-    // Configurar el path al wasm de web-ifc.
-    // Vite emite los wasm a /node_modules/.vite/deps cuando los excluimos
-    // de optimizeDeps. Usamos el CDN público como fallback.
+    // Los archivos .wasm se sirven desde el mismo origen (public/)
+    // para cumplir con el header COEP (require-corp bloquea CDN sin CORP).
     await this._ifcLoader.setup({
       autoSetWasm: false,
       wasm: {
-        path: 'https://unpkg.com/web-ifc@0.0.68/',
+        path: '/',
         absolute: true,
       },
     });
@@ -50,7 +53,7 @@ export class IfcLoaderWeb {
 
   /**
    * Carga un File (del input/drag) como modelo IFC.
-   * Devuelve metadata del modelo cargado.
+   * Devuelve metadata del modelo cargado incluyendo el árbol espacial.
    */
   async loadIfc(file: File, onProgress?: LoadProgress): Promise<ModeloCargado> {
     if (!this._ready) await this.init();
@@ -61,11 +64,24 @@ export class IfcLoaderWeb {
 
     const uint8 = new Uint8Array(buf);
     const model = await this._ifcLoader.load(uint8);
-    onProgress?.(85, 'Renderizando…');
+    onProgress?.(80, 'Construyendo árbol espacial…');
 
     const modelId = `m-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     model.name = file.name;
     this._viewer.addModelo(modelId, model);
+
+    // Extraer propiedades para construir el árbol espacial
+    let arbol: SpatialNode | null = null;
+    try {
+      const props = typeof (model as any).getLocalProperties === 'function'
+        ? (model as any).getLocalProperties()
+        : (model as any).properties ?? null;
+      if (props) {
+        arbol = construirArbol(props, { nombreArchivo: file.name });
+      }
+    } catch (e) {
+      console.warn('[IfcLoaderWeb] no se pudo construir árbol espacial:', e);
+    }
 
     onProgress?.(100, 'Listo');
 
@@ -74,6 +90,8 @@ export class IfcLoaderWeb {
       nombre: file.name,
       tamanoBytes: buf.byteLength,
       expressIdsCount: this._contarMeshes(model),
+      arbol,
+      group: model,
     };
   }
 
