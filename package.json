@@ -17,6 +17,7 @@
     "web-ifc": "^0.0.68"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "@types/three": "^0.175.0",
     "typescript": "^5.6.0",
     "vite": "^5.4.0"
