@@ -1,30 +1,33 @@
 /* =====================================================================
-   BAC Viewer — estilos globales
-   Paleta dark + acento #FF7A45 (alineada con BAC HUB)
+   BAC Viewer — estilos globales (mínimos)
+   El grueso del estilo lo aportan los custom elements de @thatopen/ui
+   (bim-panel, bim-toolbar, bim-table, etc).
    ===================================================================== */
 
 :root {
-  --bg:           #0d0d1a;
-  --bg-elev-1:    #14141f;
-  --bg-elev-2:    #1a1a2a;
-  --bg-elev-3:    #232336;
-  --border:       #2a2a3d;
-  --text:         #f0f0f5;
-  --text-dim:     #a0a0b5;
-  --text-muted:   #6e6e85;
-  --primary:      #FF7A45;
-  --primary-2:    #ff6321;
-  --primary-soft: rgba(255, 122, 69, 0.12);
-  --ok:           #52c41a;
-  --danger:       #ff4d4f;
-  --warn:         #faad14;
+  /* Override del tema BIM UI con la paleta de BAC */
+  --bim-ui_bg-base:        #0d0d1a;
+  --bim-ui_bg-contrast-10: #14141f;
+  --bim-ui_bg-contrast-20: #1a1a2a;
+  --bim-ui_bg-contrast-40: #232336;
+  --bim-ui_bg-contrast-60: #2a2a3d;
+  --bim-ui_bg-contrast-80: #3a3a4d;
+  --bim-ui_bg-contrast-100:#f0f0f5;
 
-  --topbar-h:    52px;
-  --statusbar-h: 28px;
-  --sidebar-w:   280px;
+  --bim-ui_color-base:     #f0f0f5;
+  --bim-ui_color-contrast-100: #0d0d1a;
 
-  --r-sm: 3px;
-  --r-md: 6px;
+  --bim-ui_accent-base:    #FF7A45;
+  --bim-ui_accent-light:   #ff8a55;
+  --bim-ui_accent-dark:    #ff6321;
+
+  --bim-ui_size-4xs: 2px;
+  --bim-ui_size-3xs: 4px;
+  --bim-ui_size-2xs: 6px;
+  --bim-ui_size-xs:  8px;
+  --bim-ui_size-sm:  12px;
+  --bim-ui_size-md:  16px;
+  --bim-ui_size-lg:  20px;
 
   --font:  'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --mono:  'JetBrains Mono', 'Courier New', monospace;
@@ -33,531 +36,42 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body, #app {
-  width: 100%; height: 100%;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 
 body {
   font-family: var(--font);
-  background: var(--bg);
-  color: var(--text);
+  background: var(--bim-ui_bg-base);
+  color: var(--bim-ui_color-base);
   font-size: 13px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-.mono { font-family: var(--mono); }
-.hint { color: var(--text-muted); font-size: 12px; padding: 12px; }
-
-/* ============================================================= */
-/* APP LAYOUT (grid: topbar / main / statusbar)                   */
-/* ============================================================= */
-#app {
-  display: grid;
-  grid-template-rows: var(--topbar-h) 1fr var(--statusbar-h);
-  grid-template-columns: 100%;
-}
-
-#main {
-  display: grid;
-  grid-template-columns: var(--sidebar-w) 1fr var(--sidebar-w);
-  min-height: 0;
-}
-
-/* ============================================================= */
-/* TOPBAR                                                         */
-/* ============================================================= */
-#topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 18px;
-  background: var(--bg-elev-1);
-  border-bottom: 1px solid var(--border);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  font-weight: 800;
-  font-size: 16px;
-  letter-spacing: 0.4px;
-}
-.brand__mark { color: var(--text); }
-.brand__sep  { color: var(--primary); font-weight: 600; padding: 0 1px; }
-.brand__name { color: var(--primary); }
-
-.topbar__actions {
-  display: flex;
-  gap: 8px;
-}
-
-/* ============================================================= */
-/* BUTTONS                                                        */
-/* ============================================================= */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: var(--r-md);
-  font-family: var(--font);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: all 150ms;
-  background: transparent;
-  color: var(--text);
-}
-.btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.btn--primary {
-  background: var(--primary);
-  color: #1a1a1a;
-}
-.btn--primary:hover:not(:disabled) {
-  background: var(--primary-2);
-}
-.btn--ghost {
-  border-color: var(--border);
-  color: var(--text);
-}
-.btn--ghost:hover:not(:disabled) {
-  background: var(--bg-elev-2);
-  border-color: var(--text-muted);
-}
-
-/* ============================================================= */
-/* SIDEBARS                                                       */
-/* ============================================================= */
-.sidebar {
-  background: var(--bg-elev-1);
-  border-right: 1px solid var(--border);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-#sidebar-right {
-  border-right: 0;
-  border-left: 1px solid var(--border);
-}
-.sidebar__head {
-  padding: 12px 14px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-elev-2);
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-
-/* ============================================================= */
-/* MODEL LIST                                                     */
-/* ============================================================= */
-.model-list {
-  flex: 1;
-}
-.model-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
-  cursor: pointer;
-  transition: background 100ms;
-}
-.model-item:hover {
-  background: var(--bg-elev-2);
-}
-.model-item__icon {
-  font-size: 16px;
-  flex-shrink: 0;
-}
-.model-item__info {
-  flex: 1;
-  min-width: 0;
-}
-.model-item__name {
-  font-weight: 600;
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.model-item__meta {
-  font-size: 10px;
-  color: var(--text-muted);
-  font-family: var(--mono);
-}
-.model-item__remove {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  padding: 2px 5px;
-  font-size: 13px;
-  border-radius: 3px;
-}
-.model-item__remove:hover {
-  background: rgba(255, 77, 79, 0.18);
-  color: var(--danger);
-}
-
-/* ============================================================= */
-/* CANVAS / EMPTY STATE / DROP / LOADING                          */
-/* ============================================================= */
-#canvas-wrap {
-  position: relative;
-  background: #0a0a14;
-  overflow: hidden;
-}
-#canvas-wrap canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.empty-state {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-  text-align: center;
-  color: var(--text-dim);
-  z-index: 2;
-  pointer-events: none;
-}
-.empty-state__icon {
-  font-size: 64px;
-  margin-bottom: 12px;
-  filter: drop-shadow(0 4px 20px rgba(255, 122, 69, 0.2));
-}
-.empty-state__title {
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin-bottom: 8px;
-  color: var(--text);
-}
-.empty-state__sub {
-  font-size: 14px;
-  margin-bottom: 22px;
-  max-width: 480px;
-}
-.empty-state__sub code {
-  font-family: var(--mono);
-  font-size: 12px;
-  padding: 2px 6px;
-  background: var(--bg-elev-2);
-  border-radius: 3px;
-  color: var(--primary);
-}
-.empty-state__list {
-  list-style: none;
-  font-size: 12px;
-  color: var(--text-muted);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.drop-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(255, 122, 69, 0.18);
-  border: 3px dashed var(--primary);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  pointer-events: none;
-  backdrop-filter: blur(2px);
-}
-.drop-overlay.is-active {
-  display: flex;
-}
-.drop-overlay__inner {
-  text-align: center;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--primary);
-}
-.drop-overlay__icon {
-  font-size: 48px;
-  margin-bottom: 8px;
-  animation: bounce 1s infinite ease-in-out;
-}
-@keyframes bounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-.loading {
-  position: absolute;
-  inset: 0;
-  background: rgba(10, 10, 20, 0.7);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-  backdrop-filter: blur(4px);
-}
-.loading[hidden] { display: none; }
-.loading__spinner {
-  width: 48px;
-  height: 48px;
-  border: 3px solid var(--bg-elev-3);
-  border-top-color: var(--primary);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 16px;
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-.loading__text {
-  font-size: 13px;
-  color: var(--text-dim);
-  font-weight: 500;
-}
-
-/* ============================================================= */
-/* PROPERTIES PANEL                                               */
-/* ============================================================= */
-.properties {
-  flex: 1;
-  padding: 0;
-}
-.prop-group {
-  border-bottom: 1px solid var(--border);
-}
-.prop-group__head {
-  padding: 8px 12px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--primary);
-  background: rgba(255, 122, 69, 0.04);
-  cursor: pointer;
-  user-select: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.prop-group__caret {
-  display: inline-block;
-  width: 10px;
-  font-size: 9px;
-  transition: transform 150ms;
-}
-.prop-group.is-open .prop-group__caret {
-  transform: rotate(90deg);
-}
-.prop-group__body {
-  display: none;
-  padding: 6px 0;
-}
-.prop-group.is-open .prop-group__body {
-  display: block;
-}
-.prop-row {
-  display: grid;
-  grid-template-columns: 100px 1fr;
-  gap: 8px;
-  padding: 4px 12px;
-  font-size: 11px;
-  border-bottom: 1px solid rgba(255,255,255,0.03);
-}
-.prop-row__key {
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.prop-row__val {
-  color: var(--text);
-  word-break: break-word;
-}
-
-/* ============================================================= */
-/* STATUSBAR                                                      */
-/* ============================================================= */
-#statusbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 14px;
-  background: var(--bg-elev-1);
-  border-top: 1px solid var(--border);
-  font-size: 11px;
-  color: var(--text-muted);
-}
-.statusbar__right {
-  display: flex;
-  gap: 14px;
-}
-
-/* ============================================================= */
-/* SCROLLBAR custom                                               */
-/* ============================================================= */
+/* Scrollbar custom para todo el visor (los paneles BIM lo heredan) */
 *::-webkit-scrollbar { width: 8px; height: 8px; }
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb {
-  background: var(--bg-elev-3);
+  background: var(--bim-ui_bg-contrast-60);
   border-radius: 4px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: var(--bim-ui_bg-contrast-80);
 }
 
-/* ============================================================= */
-/* SIDEBAR TABS                                                    */
-/* ============================================================= */
-.sidebar-tabs {
-  display: flex;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-elev-2);
-  flex-shrink: 0;
-}
-.sidebar-tab {
-  flex: 1;
-  padding: 9px 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-family: var(--font);
-  transition: all 120ms;
-}
-.sidebar-tab:hover { color: var(--text-dim); }
-.sidebar-tab.is-active {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
-}
-.tab-pane {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-.tab-pane[hidden] { display: none; }
-
-/* ============================================================= */
-/* SPATIAL TREE                                                    */
-/* ============================================================= */
-.spatial-tree {
-  flex: 1;
-  font-size: 12px;
-  overflow-y: auto;
+/* Asegurar que el viewport ocupe todo su grid area */
+bim-viewport {
+  position: relative;
+  background: #0a0a14;
 }
 
-.tree-node { /* wrapper para row + children */ }
-
-.tree-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 28px;
-  cursor: pointer;
-  user-select: none;
-  border-bottom: 1px solid rgba(255,255,255,0.025);
-  transition: background 80ms;
-  padding-right: 6px;
-}
-.tree-row:hover { background: var(--bg-elev-2); }
-.tree-row--group { opacity: 0.85; }
-.tree-row--elem {
-  cursor: pointer;
-}
-.tree-row--elem:hover { background: var(--bg-elev-2); }
-.tree-row--elem.is-selected {
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.tree-caret {
-  width: 14px;
-  font-size: 9px;
-  color: var(--text-muted);
-  flex-shrink: 0;
-  text-align: center;
-}
-.tree-icon {
-  font-size: 13px;
-  flex-shrink: 0;
-  width: 18px;
-  text-align: center;
-}
-.tree-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text);
-}
-.tree-row--group .tree-name { color: var(--text-dim); font-weight: 600; }
-.tree-row--elem .tree-name  { color: var(--text-dim); font-weight: 400; }
-
-.tree-badge {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--text-muted);
-  background: var(--bg-elev-3);
-  border-radius: 8px;
-  padding: 1px 5px;
-  flex-shrink: 0;
-}
-
-.tree-vis {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  font-size: 13px;
-  padding: 2px 3px;
-  border-radius: 3px;
-  flex-shrink: 0;
-  opacity: 0;
-  transition: opacity 100ms;
-  color: var(--text-muted);
-}
-.tree-row:hover .tree-vis { opacity: 1; }
-.tree-vis.is-hidden {
-  opacity: 1;
-  color: var(--danger);
-}
-.tree-vis:hover { background: var(--bg-elev-3); }
-
-.tree-children { /* visible cuando no está hidden */ }
-
-/* ============================================================= */
-/* RESPONSIVE (móvil: sidebars colapsadas)                        */
-/* ============================================================= */
-@media (max-width: 900px) {
-  #main {
-    grid-template-columns: 1fr;
-  }
-  #sidebar-left, #sidebar-right {
-    display: none;
-  }
-  .empty-state__title { font-size: 22px; }
-  .empty-state__sub { font-size: 13px; }
+/* ViewCube — esquina superior derecha del viewport */
+bim-view-cube {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
 }

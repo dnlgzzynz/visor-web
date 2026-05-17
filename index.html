@@ -10,94 +10,15 @@
   <!-- Favicon SVG inline -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d0d1a'/%3E%3Ctext x='16' y='22' font-family='Inter,Arial,sans-serif' font-size='14' font-weight='800' text-anchor='middle' fill='%23FF7A45'%3EB%3C/text%3E%3C/svg%3E" />
 
-  <!-- Inter font -->
+  <!-- Inter + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 </head>
 <body>
-  <div id="app">
-    <!-- Topbar: brand + acciones globales -->
-    <header id="topbar">
-      <div class="brand">
-        <span class="brand__mark">BAC</span><span class="brand__sep">|</span><span class="brand__name">Viewer</span>
-      </div>
-      <div class="topbar__actions">
-        <button id="btn-open" class="btn btn--primary" title="Abrir archivo .ifc o .frag">
-          <span>📂</span> Abrir IFC
-        </button>
-        <button id="btn-reset" class="btn btn--ghost" title="Resetear cámara" disabled>
-          ⟲ Resetear
-        </button>
-        <button id="btn-fit" class="btn btn--ghost" title="Encuadrar todo" disabled>
-          ⛶ Encuadrar
-        </button>
-      </div>
-    </header>
+  <!-- Todo el UI se construye programáticamente con BUI/BUIC en app.ts -->
+  <div id="app"></div>
 
-    <!-- Main layout: sidebar izquierda + canvas + sidebar derecha -->
-    <main id="main">
-      <aside id="sidebar-left" class="sidebar">
-        <div class="sidebar-tabs">
-          <button class="sidebar-tab is-active" data-tab="modelos">Modelos</button>
-          <button class="sidebar-tab" data-tab="estructura">Estructura</button>
-        </div>
-        <div id="tab-modelos" class="tab-pane is-active">
-          <div id="model-list" class="model-list">
-            <p class="hint">Carga un modelo IFC para empezar.</p>
-          </div>
-        </div>
-        <div id="tab-estructura" class="tab-pane" hidden>
-          <div id="spatial-tree" class="spatial-tree">
-            <p class="hint">Carga un modelo IFC para ver su estructura espacial.</p>
-          </div>
-        </div>
-      </aside>
-
-      <div id="canvas-wrap">
-        <!-- Placeholder mientras no haya modelo -->
-        <div id="empty-state" class="empty-state">
-          <div class="empty-state__icon">📐</div>
-          <h1 class="empty-state__title">Visor IFC online</h1>
-          <p class="empty-state__sub">Arrastra un archivo <code>.ifc</code> o <code>.frag</code> aquí, o usa el botón <strong>Abrir IFC</strong> arriba.</p>
-          <ul class="empty-state__list">
-            <li>✓ Tu archivo nunca sale del navegador — procesamiento 100% local</li>
-            <li>✓ Sin cuenta, sin instalación, sin cuotas</li>
-            <li>✓ IFC 4 e IFC 2x3 soportados</li>
-          </ul>
-        </div>
-        <!-- Drop overlay (visible solo al arrastrar) -->
-        <div id="drop-overlay" class="drop-overlay">
-          <div class="drop-overlay__inner">
-            <div class="drop-overlay__icon">⬇</div>
-            <div>Soltar archivo IFC aquí</div>
-          </div>
-        </div>
-        <!-- Loading overlay -->
-        <div id="loading" class="loading" hidden>
-          <div class="loading__spinner"></div>
-          <div id="loading-text" class="loading__text">Cargando modelo…</div>
-        </div>
-      </div>
-
-      <aside id="sidebar-right" class="sidebar">
-        <div class="sidebar__head">Propiedades</div>
-        <div id="properties" class="properties">
-          <p class="hint">Click sobre un elemento del modelo para ver sus propiedades.</p>
-        </div>
-      </aside>
-    </main>
-
-    <!-- Status bar inferior -->
-    <footer id="statusbar">
-      <span id="status-text">Listo</span>
-      <span class="statusbar__right">
-        <span id="fps-meter" class="mono">— FPS</span>
-        <span class="mono">v0.1.0</span>
-      </span>
-    </footer>
-  </div>
-
-  <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/app.ts"></script>
 </body>
 </html>
