@@ -61,7 +61,7 @@ const TIPO_LEGIBLE: Record<number, string> = {
   1542372670: 'IfcDuctSegment',
 };
 
-function tipoLegible(code: number | undefined): string {
+export function tipoLegible(code: number | undefined): string {
   if (code == null) return 'Elemento';
   return TIPO_LEGIBLE[code] ?? `IfcEntity#${code}`;
 }

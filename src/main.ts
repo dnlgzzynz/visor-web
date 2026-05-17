@@ -5,8 +5,9 @@
 import './styles/global.css';
 import { Viewer, type SelectEvent } from '@viewer/viewer';
 import { IfcLoaderWeb, type ModeloCargado } from '@viewer/ifc-loader';
+import { extractIfcProperties } from '@viewer/ifc-properties';
 import { renderModelList } from '@ui/model-list';
-import { renderProperties, renderPropertiesEmpty, type PropGroup } from '@ui/properties-panel';
+import { renderProperties, renderPropertiesEmpty } from '@ui/properties-panel';
 import { renderSpatialPanel } from '@ui/spatial-panel';
 
 // ── Refs DOM ───────────────────────────────────────────────────────
@@ -160,26 +161,17 @@ function handleSelect(ev: SelectEvent | null) {
   const nombre = meta?.nombre ?? ev.modelId;
   setStatus(`Seleccionado · ${nombre} · expressId ${ev.expressId}`);
 
-  const groups: PropGroup[] = [
-    {
-      title: 'Identidad',
-      entries: [
-        ['Modelo',     nombre],
-        ['expressId',  ev.expressId],
-        ['Mesh name',  ev.mesh.name || '(sin nombre)'],
-        ['Mesh uuid',  ev.mesh.uuid.slice(0, 8)],
-      ],
-    },
-    {
-      title: 'Posición',
-      entries: [
-        ['Position X', ev.mesh.position.x.toFixed(3)],
-        ['Position Y', ev.mesh.position.y.toFixed(3)],
-        ['Position Z', ev.mesh.position.z.toFixed(3)],
-      ],
-    },
-  ];
-  renderProperties($properties, groups);
+  if (ev.expressId === -1 || !meta?.props || !meta.psetIndex || !meta.typeIndex) {
+    renderPropertiesEmpty($properties, 'No se pudo leer el expressId del elemento. Prueba con otro clic.');
+    return;
+  }
+
+  const groups = extractIfcProperties(meta.props, meta.psetIndex, meta.typeIndex, ev.expressId);
+  if (groups.length) {
+    renderProperties($properties, groups);
+  } else {
+    renderPropertiesEmpty($properties, `Sin propiedades indexadas para expressId ${ev.expressId}.`);
+  }
 }
 
 // ── Botones ────────────────────────────────────────────────────────

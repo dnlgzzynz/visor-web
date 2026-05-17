@@ -13,6 +13,7 @@ import * as OBC from '@thatopen/components';
 import * as THREE from 'three';
 import type { Viewer } from './viewer';
 import { construirArbol, type SpatialNode } from './spatial-tree';
+import { buildPropertyIndices, type PsetIndex, type TypeIndex } from './ifc-properties';
 
 export type LoadProgress = (pct: number, msg: string) => void;
 
@@ -22,6 +23,12 @@ export type ModeloCargado = {
   tamanoBytes: number;
   expressIdsCount: number;
   arbol: SpatialNode | null;
+  /** Mapa crudo expressId → entidad IFC (para consulta de propiedades). */
+  props: Record<string, any> | null;
+  /** Índice inverso expressId → psetIds. */
+  psetIndex: PsetIndex | null;
+  /** Índice inverso expressId → typeId. */
+  typeIndex: TypeIndex | null;
   /** Referencia al FragmentsGroup original (any para evitar cast de tipos OBC). */
   group: any;
 };
@@ -70,17 +77,23 @@ export class IfcLoaderWeb {
     model.name = file.name;
     this._viewer.addModelo(modelId, model);
 
-    // Extraer propiedades para construir el árbol espacial
+    // Extraer propiedades: árbol espacial + índices para lookup por expressId
     let arbol: SpatialNode | null = null;
+    let props: Record<string, any> | null = null;
+    let psetIndex: PsetIndex | null = null;
+    let typeIndex: TypeIndex | null = null;
     try {
-      const props = typeof (model as any).getLocalProperties === 'function'
+      props = typeof (model as any).getLocalProperties === 'function'
         ? (model as any).getLocalProperties()
         : (model as any).properties ?? null;
       if (props) {
         arbol = construirArbol(props, { nombreArchivo: file.name });
+        const indices = buildPropertyIndices(props);
+        psetIndex = indices.psetIndex;
+        typeIndex = indices.typeIndex;
       }
     } catch (e) {
-      console.warn('[IfcLoaderWeb] no se pudo construir árbol espacial:', e);
+      console.warn('[IfcLoaderWeb] no se pudieron extraer propiedades:', e);
     }
 
     onProgress?.(100, 'Listo');
@@ -91,6 +104,9 @@ export class IfcLoaderWeb {
       tamanoBytes: buf.byteLength,
       expressIdsCount: this._contarMeshes(model),
       arbol,
+      props,
+      psetIndex,
+      typeIndex,
       group: model,
     };
   }

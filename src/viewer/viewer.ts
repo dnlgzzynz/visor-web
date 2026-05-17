@@ -153,10 +153,19 @@ export class Viewer {
       this._onSelect?.(null);
       return;
     }
-    // expressId puede estar en el mesh o leído del fragmento via faceIndex
-    const expressId = hit.object.userData.expressId
+    // expressId: primero userData, luego el sistema de fragmentos de OBC
+    let expressId: number = hit.object.userData.expressId
       ?? hit.object.userData.expressID
       ?? -1;
+
+    if (expressId === -1 && hit.instanceId != null) {
+      const fragMesh = hit.object as any;
+      if (fragMesh.fragment && typeof fragMesh.fragment.getItemID === 'function') {
+        const id = fragMesh.fragment.getItemID(hit.instanceId);
+        if (typeof id === 'number') expressId = id;
+      }
+    }
+
     this._onSelect?.({
       modelId,
       expressId,
